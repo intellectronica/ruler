@@ -314,7 +314,7 @@ ruler apply --no-mcp --no-gitignore
 
 ## Usage: The `revert` Command
 
-The `revert` command safely undoes all changes made by `ruler apply`, restoring your project to its pre-ruler state. It intelligently restores files from backups (`.bak` files) when available, or removes generated files that didn't exist before.
+The `revert` command restores supported agent configuration files from backups (`.bak` files) when available, or removes Ruler-generated files. It does not explicitly revert subagent propagation.
 
 ### Why Revert is Needed
 
@@ -387,7 +387,7 @@ Defaults to `.ruler/ruler.toml` in the project root. Override with `--config` CL
 
 ```toml
 # Default agents to run when --agents is not specified
-# Uses case-insensitive substring matching
+# Matches identifiers case-insensitively; otherwise matches display-name substrings
 default_agents = ["copilot", "claude", "aider"]
 
 # --- Global MCP Server Configuration ---
@@ -1078,7 +1078,6 @@ enabled = false
 /.claude/*
 !/.claude/skills/
 /.codex/*
-!/.codex/skills/
 /.cursor
 /AGENTS.md.bak
 /CLAUDE.md.bak
@@ -1123,11 +1122,11 @@ jobs:
       - name: Verify committed agent files match .ruler/
         run: |
           pnpm dlx @intellectronica/ruler apply --no-gitignore --no-mcp
-          DRIFT="$(git status --porcelain -- AGENTS.md CLAUDE.md .claude/skills .github/skills .codex/skills)"
+          DRIFT="$(git status --porcelain -- AGENTS.md CLAUDE.md .claude/skills .github/skills .agents/skills)"
           if [ -n "$DRIFT" ]; then
             echo "::error::Committed agent files are out of sync with .ruler/. Run 'pnpm dlx @intellectronica/ruler apply --no-gitignore --no-mcp' and commit the result."
             echo "$DRIFT"
-            git --no-pager diff -- AGENTS.md CLAUDE.md .claude/skills .github/skills .codex/skills
+            git --no-pager diff -- AGENTS.md CLAUDE.md .claude/skills .github/skills .agents/skills
             exit 1
           fi
           echo "Agent files are in sync with .ruler/."
