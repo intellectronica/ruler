@@ -411,14 +411,13 @@ export async function loadUnifiedConfig(
       try {
         parsed = JSON.parse(raw) as Record<string, unknown>;
       } catch (e) {
-        // Lenient fallback: strip comments and trailing commas then retry
+        // Match quoted strings first so comment markers and commas in arguments survive both passes.
         const stripped = raw
-          // strip /* */ comments
-          .replace(/\/\*[\s\S]*?\*\//g, '')
-          // strip // comments
-          .replace(/(^|\s+)\/\/.*$/gm, '$1')
-          // remove trailing commas before } or ]
-          .replace(/,\s*([}\]])/g, '$1');
+          .replace(
+            /"(?:[^"\\]|\\.)*"|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+            (token) => (token.startsWith('"') ? token : ' '),
+          )
+          .replace(/("(?:[^"\\]|\\.)*")|,(?=\s*[}\]])/g, '$1');
         try {
           parsed = JSON.parse(stripped) as Record<string, unknown>;
         } catch {
