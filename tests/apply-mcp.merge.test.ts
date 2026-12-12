@@ -38,3 +38,25 @@ describe('apply-mcp.merge', () => {
     expect(Object.keys(result.mcpServers).sort()).toEqual(['bar', 'foo']);
   });
 });
+
+it('preserves literal comment and comma sequences in legacy MCP arguments', async () => {
+  const args = ['src/*/index.ts', 'a // b', 'x,]', 'say "hi" /* literal */'];
+  const { projectRoot } = await setupTestProject({
+    '.ruler/mcp.json': `{
+      // Server arguments
+      "mcpServers": {
+        "example": {"command": "node", "args": ${JSON.stringify(args)}, /* trailing */},
+      }
+    }`,
+  });
+  try {
+    runRulerWithInheritedStdio('apply --agents claude', projectRoot);
+    const native = await fs.readFile(
+      path.join(projectRoot, '.mcp.json'),
+      'utf8',
+    );
+    expect(JSON.parse(native).mcpServers.example.args).toEqual(args);
+  } finally {
+    await teardownTestProject(projectRoot);
+  }
+});
