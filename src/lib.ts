@@ -282,6 +282,7 @@ export async function applyAllAgentConfigs(
       cliMcpStrategy,
       backup,
       selectedAgentsByRulerDir,
+      rootConfig.backup?.enabled,
     );
   } else {
     const singleConfig = await loadSingleConfiguration(

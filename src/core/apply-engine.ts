@@ -384,6 +384,9 @@ async function loadSingleConfiguration(
  * @param dryRun Whether to perform a dry run
  * @param cliMcpEnabled Whether MCP is enabled via CLI
  * @param cliMcpStrategy MCP strategy from CLI
+ * @param backup Backup setting from CLI, overrides every directory
+ * @param selectedAgentsByRulerDir Agents selected for each .ruler directory
+ * @param rootBackup Root backup setting, used when a directory has none
  * @returns Promise resolving to array of generated file paths
  */
 export async function processHierarchicalConfigurations(
@@ -395,6 +398,7 @@ export async function processHierarchicalConfigurations(
   cliMcpStrategy?: McpStrategy,
   backup?: boolean,
   selectedAgentsByRulerDir?: Map<string, IAgent[]>,
+  rootBackup?: boolean,
 ): Promise<string[]> {
   const allGeneratedPaths: string[] = [];
 
@@ -407,7 +411,8 @@ export async function processHierarchicalConfigurations(
     const rulerRoot = path.dirname(config.rulerDir);
     const selectedAgents =
       selectedAgentsByRulerDir?.get(config.rulerDir) ?? agents;
-    const backupEnabled = backup ?? config.config.backup?.enabled ?? true;
+    const backupEnabled =
+      backup ?? config.config.backup?.enabled ?? rootBackup ?? true;
     const paths = await applyConfigurationsToAgents(
       selectedAgents,
       config.concatenatedRules,

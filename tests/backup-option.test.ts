@@ -201,6 +201,14 @@ describe('backup option', () => {
         childBackup: false,
       },
       {
+        name: 'child without a backup setting follows the root',
+        rootEnabled: false,
+        childEnabled: undefined,
+        cliFlag: '',
+        rootBackup: false,
+        childBackup: false,
+      },
+      {
         name: '--backup overrides both directory settings',
         rootEnabled: false,
         childEnabled: false,
@@ -234,9 +242,10 @@ describe('backup option', () => {
           'CLAUDE.md': '# Original root',
           'child/.ruler/AGENTS.md': '# Child rules',
           'child/.ruler/ruler.toml':
-            'default_agents = ["claude"]\n\n[backup]\nenabled = ' +
-            childEnabled +
-            '\n',
+            'default_agents = ["claude"]\n' +
+            (childEnabled === undefined
+              ? ''
+              : '\n[backup]\nenabled = ' + childEnabled + '\n'),
           'child/CLAUDE.md': '# Original child',
         });
 
