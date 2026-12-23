@@ -1112,6 +1112,44 @@ function transformMcpForFactoryDroid(
   return transformedMcp;
 }
 
+/**
+ * Transform remote MCP servers for Codex CLI compatibility.
+ * Codex reads headers from "http_headers" and infers the transport from "url".
+ */
+function transformMcpForCodex(
+  mcpJson: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!mcpJson.mcpServers || typeof mcpJson.mcpServers !== 'object') {
+    return mcpJson;
+  }
+
+  const transformedMcp = { ...mcpJson };
+  const transformedServers: Record<string, unknown> = {};
+
+  for (const [name, serverDef] of Object.entries(
+    mcpJson.mcpServers as Record<string, unknown>,
+  )) {
+    if (serverDef && typeof serverDef === 'object') {
+      const transformedServer = { ...(serverDef as Record<string, unknown>) };
+
+      if (typeof transformedServer.url === 'string') {
+        delete transformedServer.type;
+        if (transformedServer.headers) {
+          transformedServer.http_headers = transformedServer.headers;
+          delete transformedServer.headers;
+        }
+      }
+
+      transformedServers[name] = transformedServer;
+    } else {
+      transformedServers[name] = serverDef;
+    }
+  }
+
+  transformedMcp.mcpServers = transformedServers;
+  return transformedMcp;
+}
+
 async function applyStandardMcpConfiguration(
   agent: IAgent,
   filteredMcpJson: Record<string, unknown>,
@@ -1160,6 +1198,8 @@ async function applyStandardMcpConfiguration(
       mcpToMerge = transformMcpForKiloCode(filteredMcpJson);
     } else if (agent.getIdentifier() === 'factory') {
       mcpToMerge = transformMcpForFactoryDroid(filteredMcpJson);
+    } else if (agent.getIdentifier() === 'codex') {
+      mcpToMerge = transformMcpForCodex(filteredMcpJson);
     }
 
     const CODEX_AGENT_ID = 'codex';
