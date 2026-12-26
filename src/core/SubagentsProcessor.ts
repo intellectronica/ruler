@@ -5,6 +5,7 @@ import { stringify as stringifyTOML } from '@iarna/toml';
 import {
   RULER_SUBAGENTS_PATH,
   CLAUDE_SUBAGENTS_PATH,
+  CODEBUDDY_SUBAGENTS_PATH,
   CURSOR_SUBAGENTS_PATH,
   CODEX_SUBAGENTS_PATH,
   COPILOT_SUBAGENTS_PATH,
@@ -88,13 +89,20 @@ async function listMarkdownFilesRecursive(dir: string): Promise<string[]> {
   return results.sort();
 }
 
-type SubagentTarget = 'claude' | 'cursor' | 'codex' | 'copilot' | 'opencode';
+type SubagentTarget =
+  | 'claude'
+  | 'codebuddy'
+  | 'cursor'
+  | 'codex'
+  | 'copilot'
+  | 'opencode';
 
 const SUBAGENT_TARGET_TO_IDENTIFIERS = new Map<
   SubagentTarget,
   readonly string[]
 >([
   ['claude', ['claude']],
+  ['codebuddy', ['codebuddy']],
   ['cursor', ['cursor']],
   ['codex', ['codex']],
   ['copilot', ['copilot']],
@@ -103,6 +111,7 @@ const SUBAGENT_TARGET_TO_IDENTIFIERS = new Map<
 
 const SUBAGENT_TARGET_PATHS: Record<SubagentTarget, string> = {
   claude: CLAUDE_SUBAGENTS_PATH,
+  codebuddy: CODEBUDDY_SUBAGENTS_PATH,
   cursor: CURSOR_SUBAGENTS_PATH,
   codex: CODEX_SUBAGENTS_PATH,
   copilot: COPILOT_SUBAGENTS_PATH,
@@ -417,6 +426,18 @@ function buildClaudeFile(sub: SubagentInfo): string {
   return `${buildFrontmatterBlock(meta)}\n${ensureBodyFormatting(sub.body)}`;
 }
 
+function buildCodeBuddyFile(sub: SubagentInfo): string {
+  const fm = sub.frontmatter as SubagentFrontmatter;
+  const meta: Record<string, unknown> = {
+    name: fm.name,
+    description: fm.description,
+  };
+  if (fm.tools !== undefined) meta.tools = fm.tools;
+  if (fm.model !== undefined) meta.model = fm.model;
+  if (fm.is_background !== undefined) meta.background = fm.is_background;
+  return `${buildFrontmatterBlock(meta)}\n${ensureBodyFormatting(sub.body)}`;
+}
+
 function buildCursorFile(sub: SubagentInfo): string {
   const fm = sub.frontmatter as SubagentFrontmatter;
   const meta: Record<string, unknown> = {
@@ -429,22 +450,50 @@ function buildCursorFile(sub: SubagentInfo): string {
   return `${buildFrontmatterBlock(meta)}\n${ensureBodyFormatting(sub.body)}`;
 }
 
-function buildCodexFile(sub: SubagentInfo): string {
+/** Claude Code model aliases that Codex does not accept as model ids. */
+const CLAUDE_MODEL_ALIASES = new Set(['sonnet', 'opus', 'haiku', 'inherit']);
+
+function buildCodexFile(
+  sub: SubagentInfo,
+  dryRun: boolean,
+  verbose: boolean,
+): { content: string; warnings: string[] } {
   const fm = sub.frontmatter as SubagentFrontmatter;
   const config: Record<string, unknown> = {
     name: fm.name,
     description: fm.description,
     developer_instructions: ensureBodyFormatting(sub.body),
   };
-  if (fm.model !== undefined && fm.model !== 'inherit') {
-    config.model = fm.model;
+  const warnings: string[] = [];
+  // Mirror Copilot's treatment of non-portable model values: omit inherit, and
+  // also drop Claude aliases that make Codex fail to start (issue #790).
+  if (fm.model !== undefined) {
+    if (CLAUDE_MODEL_ALIASES.has(fm.model)) {
+      if (fm.model !== 'inherit') {
+        warnings.push(
+          `Subagent "${fm.name}": dropping Claude model alias "${fm.model}" for Codex; agent inherits the session model`,
+        );
+      }
+    } else {
+      config.model = fm.model;
+    }
   }
   if (fm.readonly === true) {
     config.sandbox_mode = 'read-only';
   }
+  // Alias drops are informational — surface them when the user asked for
+  // detail (--verbose) or is previewing (--dry-run), matching Copilot tool-drop.
+  if (verbose || dryRun) {
+    for (const warning of warnings) {
+      logWarn(warning, dryRun);
+    }
+  }
   // @iarna/toml requires JsonMap; the cast is safe because every value is a
   // string/boolean/number/object that the library knows how to serialize.
-  return stringifyTOML(config as Parameters<typeof stringifyTOML>[0]);
+  return {
+    content: stringifyTOML(config as Parameters<typeof stringifyTOML>[0]),
+    warnings,
+  };
 }
 
 function buildCopilotFile(
@@ -555,6 +604,27 @@ export async function propagateSubagentsForClaude(
   return [];
 }
 
+export async function propagateSubagentsForCodeBuddy(
+  projectRoot: string,
+  subagents: SubagentInfo[],
+  options: PropagateOptions,
+): Promise<string[]> {
+  if (subagents.length === 0) return [];
+  const targetDir = path.join(projectRoot, CODEBUDDY_SUBAGENTS_PATH);
+  if (options.dryRun) {
+    return subagents.map(
+      (s) =>
+        `Write ${path.join(CODEBUDDY_SUBAGENTS_PATH, getSourceRelativeMdPath(s))}`,
+    );
+  }
+  const files = subagents.map((s) => ({
+    name: getSourceRelativeMdPath(s),
+    content: buildCodeBuddyFile(s),
+  }));
+  await writeManagedAgentsDirectory(targetDir, files, projectRoot);
+  return [];
+}
+
 export async function propagateSubagentsForCursor(
   projectRoot: string,
   subagents: SubagentInfo[],
@@ -583,15 +653,23 @@ export async function propagateSubagentsForCodex(
 ): Promise<string[]> {
   if (subagents.length === 0) return [];
   const targetDir = path.join(projectRoot, CODEX_SUBAGENTS_PATH);
+  const verbose = options.verbose ?? false;
   if (options.dryRun) {
-    return subagents.map(
-      (s) =>
+    const planLines: string[] = [];
+    for (const s of subagents) {
+      // Surface Claude-alias drops during dry-run too — buildCodexFile emits
+      // when dryRun is true so users previewing a change can see which models
+      // would be omitted before it actually happens.
+      buildCodexFile(s, true, verbose);
+      planLines.push(
         `Write ${path.join(CODEX_SUBAGENTS_PATH, withExtension(getSourceRelativeMdPath(s), '.toml'))}`,
-    );
+      );
+    }
+    return planLines;
   }
   const files = subagents.map((s) => ({
     name: withExtension(getSourceRelativeMdPath(s), '.toml'),
-    content: buildCodexFile(s),
+    content: buildCodexFile(s, false, verbose).content,
   }));
   await writeManagedAgentsDirectory(targetDir, files, projectRoot);
   return [];
@@ -683,6 +761,12 @@ async function cleanupAllSubagentsDirectories(
   await cleanupSubagentsDir(
     projectRoot,
     CLAUDE_SUBAGENTS_PATH,
+    dryRun,
+    verbose,
+  );
+  await cleanupSubagentsDir(
+    projectRoot,
+    CODEBUDDY_SUBAGENTS_PATH,
     dryRun,
     verbose,
   );
@@ -835,6 +919,17 @@ export async function propagateSubagents(
       dryRun,
     );
     await propagateSubagentsForClaude(projectRoot, subagents, {
+      dryRun,
+      verbose,
+    });
+  }
+  if (targets.has('codebuddy')) {
+    logVerboseInfo(
+      `Writing subagents to ${CODEBUDDY_SUBAGENTS_PATH} for CodeBuddy`,
+      verbose,
+      dryRun,
+    );
+    await propagateSubagentsForCodeBuddy(projectRoot, subagents, {
       dryRun,
       verbose,
     });
