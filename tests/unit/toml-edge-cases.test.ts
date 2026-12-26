@@ -112,10 +112,10 @@ describe('TOML Edge Cases', () => {
     expect(specialCharsServer.env['VAR_WITH_UNICODE']).toBe('🌟 unicode value');
 
     const complexServer = parsedConfig.mcp_servers['complex-nested'];
-    expect(complexServer.headers['Authorization']).toBe(
+    expect(complexServer.http_headers['Authorization']).toBe(
       'Bearer token-with-special-chars!@#$%',
     );
-    expect(complexServer.headers['X-Custom-Header']).toBe(
+    expect(complexServer.http_headers['X-Custom-Header']).toBe(
       'value with "quotes" and \'single quotes\'',
     );
     expect(complexServer.env['NESTED_JSON']).toBe(
