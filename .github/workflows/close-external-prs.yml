@@ -1,0 +1,63 @@
+name: Close External Pull Requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  close-external-pr:
+    if: >-
+      github.event.pull_request.author_association != 'OWNER' &&
+      github.event.pull_request.author_association != 'MEMBER' &&
+      github.event.pull_request.author_association != 'COLLABORATOR' &&
+      !(github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.user.type == 'Bot')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment and close external pull request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              return;
+            }
+
+            const allowedAssociations = new Set([
+              'OWNER',
+              'MEMBER',
+              'COLLABORATOR',
+            ]);
+            const isDependabot =
+              pr.user?.login === 'dependabot[bot]' && pr.user?.type === 'Bot';
+
+            if (allowedAssociations.has(pr.author_association) || isDependabot) {
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const pullNumber = pr.number;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pullNumber,
+              body: [
+                'Thank you for your interest in Ruler.',
+                '',
+                'This repository does not accept pull requests from outside contributors, so this pull request has been closed automatically.',
+                '',
+                `Issues are very welcome—please open an issue at https://github.com/${owner}/${repo}/issues with bug reports, reproducible cases, feature requests, or ideas. See [CONTRIBUTING.md](https://github.com/${owner}/${repo}/blob/main/CONTRIBUTING.md) for details.`,
+              ].join('\n'),
+            });
+
+            await github.rest.pulls.update({
+              owner,
+              repo,
+              pull_number: pullNumber,
+              state: 'closed',
+            });

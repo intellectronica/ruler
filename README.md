@@ -1329,16 +1329,9 @@ npm run format
 
 ## Contributing
 
-Contributions are welcome! Please:
+Ruler does not accept pull requests from outside contributors, and external pull requests are closed automatically.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Ensure all tests pass
-6. Submit a pull request
-
-For bugs and feature requests, please [open an issue](https://github.com/intellectronica/ruler/issues).
+Issues are very welcome. For bug reports, reproducible cases, feature requests, or ideas, please [open an issue](https://github.com/intellectronica/ruler/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## License
 
