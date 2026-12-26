@@ -245,10 +245,6 @@ export async function applyAllAgentConfigs(
       );
     }
 
-    const backupEnabledResolved = resolveBackupEnabled(
-      backup,
-      rootConfig.backup?.enabled,
-    );
     {
       const { propagateSubagents } = await import('./core/SubagentsProcessor');
       for (const configEntry of hierarchicalConfigs) {
@@ -284,8 +280,9 @@ export async function applyAllAgentConfigs(
       dryRun,
       cliMcpEnabled,
       cliMcpStrategy,
-      backupEnabledResolved,
+      backup,
       selectedAgentsByRulerDir,
+      rootConfig.backup?.enabled,
     );
   } else {
     const singleConfig = await loadSingleConfiguration(
