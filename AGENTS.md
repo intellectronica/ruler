@@ -25,8 +25,12 @@
 - Pull requests should be descriptive and clearly explain the changes being made, including the rationale behind the change, the functional changes, the specific files and modules affected.
 - Before declaring a pull request ready for review, you must ensure that all the CI tests pass. These include:
   - `npm ci`
+  - `npm run check:package-lock`
+  - `npm run format:check`
   - `npm run lint`
   - `npm test`
   - `npm run build`
+  - `npm audit --omit=dev --audit-level=moderate`
+  - `npm pack --dry-run`
 - IMPORTANT: Before committing, always use Prettier to ensure that the code is formatted correctly.
 - IMPORTANT: When committing yourself with `git commit`, always pass `--author="AI <ruler+ai@okigu.com>"` so that your commits can be easily identified.

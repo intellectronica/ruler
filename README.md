@@ -49,50 +49,62 @@ Ruler solves this by providing a **single source of truth** for all your AI agen
 - **Automatic Distribution**: Ruler applies these rules to configuration files of supported AI agents
 - **Targeted Agent Configuration**: Fine-tune which agents are affected and their specific output paths via `ruler.toml`
 - **MCP Server Propagation**: Manage and distribute Model Context Protocol (MCP) server settings
+- **Skills Support (Experimental)**: Distribute reusable skills from `.ruler/skills/` to native agent skills directories
+- **Subagents Support (Experimental)**: Propagate named subagent definitions from `.ruler/agents/` to supported agents
 - **`.gitignore` Automation**: Keeps generated agent config files out of version control automatically
-- **Simple CLI**: Easy-to-use commands for initialising and applying configurations
+- **Safe Revert**: Restore pre-existing configuration files from backups or remove Ruler-generated files with `ruler revert`
+- **Simple CLI**: Easy-to-use commands for initialising, applying, and reverting configurations
 
 ## Supported AI Agents
 
-| Agent                  | Identifier     | Rules File(s)                                  | MCP Configuration / Notes                        | Skills Support / Location | Subagents Support / Location |
-| ---------------------- | -------------- | ---------------------------------------------- | ------------------------------------------------ | ------------------------- | ---------------------------- |
-| AGENTS.md              | `agentsmd`     | `AGENTS.md`                                    | (pseudo-agent ensuring root `AGENTS.md` exists)  | -                         | -                            |
-| GitHub Copilot         | `copilot`      | `AGENTS.md`                                    | `.mcp.json`                                      | `.github/skills/`         | `.github/agents/`            |
-| Claude Code            | `claude`       | `CLAUDE.md`                                    | `.mcp.json`                                      | `.claude/skills/`         | `.claude/agents/`            |
-| CodeBuddy              | `codebuddy`    | `CODEBUDDY.md`                                 | `.mcp.json`                                      | `.codebuddy/skills/`      | `.codebuddy/agents/`         |
-| OpenAI Codex CLI       | `codex`        | `AGENTS.md`                                    | `.codex/config.toml`                             | `.agents/skills/`         | `.codex/agents/` (`.toml`)   |
-| Pi Coding Agent        | `pi`           | `AGENTS.md`                                    | -                                                | `.pi/skills/`             | -                            |
-| Jules                  | `jules`        | `AGENTS.md`                                    | -                                                | -                         | -                            |
-| Cursor                 | `cursor`       | `AGENTS.md`                                    | `.cursor/mcp.json`                               | `.cursor/skills/`         | `.cursor/agents/`            |
-| Windsurf               | `windsurf`     | `AGENTS.md`                                    | `.windsurf/mcp_config.json`                      | `.windsurf/skills/`       | -                            |
-| Cline                  | `cline`        | `.clinerules`                                  | -                                                | -                         | -                            |
-| Crush                  | `crush`        | `CRUSH.md`                                     | `.crush.json`                                    | -                         | -                            |
-| Amp                    | `amp`          | `AGENTS.md`                                    | -                                                | `.agents/skills/`         | -                            |
-| Antigravity            | `antigravity`  | `.agent/rules/ruler.md`                        | -                                                | `.agent/skills/`          | -                            |
-| Amazon Q CLI           | `amazonqcli`   | `.amazonq/rules/ruler_q_rules.md`              | `.amazonq/mcp.json`                              | -                         | -                            |
-| Aider                  | `aider`        | `AGENTS.md`, `.aider.conf.yml`                 | `.mcp.json`                                      | -                         | -                            |
-| Firebase Studio        | `firebase`     | `.idx/airules.md`                              | `.idx/mcp.json`                                  | -                         | -                            |
-| Open Hands             | `openhands`    | `.openhands/microagents/repo.md`               | `config.toml`                                    | -                         | -                            |
-| Gemini CLI             | `gemini-cli`   | `AGENTS.md`                                    | `.gemini/settings.json`                          | `.gemini/skills/`         | -                            |
-| Junie                  | `junie`        | `.junie/guidelines.md`                         | `.junie/mcp/mcp.json`                            | `.junie/skills/`          | -                            |
-| AugmentCode            | `augmentcode`  | `.augment/rules/ruler_augment_instructions.md` | -                                                | -                         | -                            |
-| Kilo Code              | `kilocode`     | `AGENTS.md`                                    | `.kilocode/mcp.json`                             | `.claude/skills/`         | -                            |
-| OpenCode               | `opencode`     | `AGENTS.md`                                    | `opencode.json`                                  | `.opencode/skills/`       | `.opencode/agents/`          |
-| Goose                  | `goose`        | `.goosehints`                                  | -                                                | `.agents/skills/`         | -                            |
-| Qwen Code              | `qwen`         | `AGENTS.md`                                    | `.qwen/settings.json`                            | -                         | -                            |
-| RooCode                | `roo`          | `AGENTS.md`                                    | `.roo/mcp.json`                                  | `.roo/skills/`            | -                            |
-| Zed                    | `zed`          | `AGENTS.md`                                    | `.zed/settings.json` (project root, never $HOME) | `.agents/skills/`         | -                            |
-| Trae AI                | `trae`         | `.trae/rules/project_rules.md`                 | -                                                | -                         | -                            |
-| Warp                   | `warp`         | `WARP.md`                                      | -                                                | -                         | -                            |
-| Kiro                   | `kiro`         | `.kiro/steering/ruler_kiro_instructions.md`    | `.kiro/settings/mcp.json`                        | `.kiro/skills/`           | -                            |
-| Firebender             | `firebender`   | `firebender.json`                              | `firebender.json` (rules and MCP in same file)   | -                         | -                            |
-| Factory Droid          | `factory`      | `AGENTS.md`                                    | `.factory/mcp.json`                              | `.factory/skills/`        | -                            |
-| Mistral Vibe           | `mistral`      | `AGENTS.md`                                    | `.vibe/config.toml`                              | `.vibe/skills/`           | -                            |
-| JetBrains AI Assistant | `jetbrains-ai` | `.aiassistant/rules/AGENTS.md`                 | -                                                | -                         | -                            |
+| Agent                  | Identifier     | Rules File(s)                                  | MCP Configuration / Notes                                                     | Skills Support / Location | Subagents Support / Location |
+| ---------------------- | -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------- | ---------------------------- |
+| AgentsMd               | `agentsmd`     | `AGENTS.md`                                    | (pseudo-agent ensuring root `AGENTS.md` exists)                               | -                         | -                            |
+| GitHub Copilot         | `copilot`      | `AGENTS.md`                                    | `.mcp.json`                                                                   | `.github/skills/`         | `.github/agents/`            |
+| Claude Code            | `claude`       | `CLAUDE.md`                                    | `.mcp.json`                                                                   | `.claude/skills/`         | `.claude/agents/`            |
+| CodeBuddy              | `codebuddy`    | `CODEBUDDY.md`                                 | `.mcp.json`                                                                   | `.codebuddy/skills/`      | `.codebuddy/agents/`         |
+| OpenAI Codex CLI       | `codex`        | `AGENTS.md`                                    | `.codex/config.toml`                                                          | `.agents/skills/`         | `.codex/agents/` (`.toml`)   |
+| Pi Coding Agent        | `pi`           | `AGENTS.md`                                    | -                                                                             | `.pi/skills/`             | -                            |
+| Jules                  | `jules`        | `AGENTS.md`                                    | -                                                                             | -                         | -                            |
+| Cursor                 | `cursor`       | `AGENTS.md`                                    | `.cursor/mcp.json`                                                            | `.cursor/skills/`         | `.cursor/agents/`            |
+| Windsurf               | `windsurf`     | `AGENTS.md`                                    | `.windsurf/mcp_config.json`                                                   | `.windsurf/skills/`       | -                            |
+| Cline                  | `cline`        | `.clinerules`                                  | -                                                                             | -                         | -                            |
+| Crush                  | `crush`        | `CRUSH.md`                                     | `.crush.json` (internal-only MCP path; see note below)                        | -                         | -                            |
+| Amp                    | `amp`          | `AGENTS.md`                                    | -                                                                             | `.agents/skills/`         | -                            |
+| Antigravity            | `antigravity`  | `.agent/rules/ruler.md`                        | -                                                                             | `.agent/skills/`          | -                            |
+| Amazon Q CLI           | `amazonqcli`   | `.amazonq/rules/ruler_q_rules.md`              | `.amazonq/mcp.json` (internal-only MCP path; see note below)                  | -                         | -                            |
+| Aider                  | `aider`        | `AGENTS.md`, `.aider.conf.yml`                 | `.mcp.json`                                                                   | -                         | -                            |
+| Firebase Studio        | `firebase`     | `.idx/airules.md`                              | `.idx/mcp.json` (stdio-only; remote rewritten via `npx -y mcp-remote@latest`) | -                         | -                            |
+| Open Hands             | `openhands`    | `.openhands/microagents/repo.md`               | `config.toml`                                                                 | -                         | -                            |
+| Gemini CLI             | `gemini-cli`   | `AGENTS.md`                                    | `.gemini/settings.json` (always written as `contextFileName` sidecar)         | `.gemini/skills/`         | -                            |
+| Junie                  | `junie`        | `.junie/guidelines.md`                         | `.junie/mcp/mcp.json`                                                         | `.junie/skills/`          | -                            |
+| AugmentCode            | `augmentcode`  | `.augment/rules/ruler_augment_instructions.md` | -                                                                             | -                         | -                            |
+| Kilo Code              | `kilocode`     | `AGENTS.md`                                    | `.kilocode/mcp.json`                                                          | `.claude/skills/`         | -                            |
+| OpenCode               | `opencode`     | `AGENTS.md`                                    | `opencode.json`                                                               | `.opencode/skills/`       | `.opencode/agents/`          |
+| Goose                  | `goose`        | `.goosehints`                                  | -                                                                             | `.agents/skills/`         | -                            |
+| Qwen Code              | `qwen`         | `AGENTS.md`                                    | `.qwen/settings.json` (always written as `contextFileName` sidecar)           | -                         | -                            |
+| RooCode                | `roo`          | `AGENTS.md`                                    | `.roo/mcp.json` (internal-only MCP path; see note below)                      | `.roo/skills/`            | -                            |
+| Zed                    | `zed`          | `AGENTS.md`                                    | `.zed/settings.json` (project root, never $HOME)                              | `.agents/skills/`         | -                            |
+| Trae AI                | `trae`         | `.trae/rules/project_rules.md`                 | -                                                                             | -                         | -                            |
+| Warp                   | `warp`         | `WARP.md`                                      | -                                                                             | -                         | -                            |
+| Kiro                   | `kiro`         | `.kiro/steering/ruler_kiro_instructions.md`    | `.kiro/settings/mcp.json`                                                     | `.kiro/skills/`           | -                            |
+| Firebender             | `firebender`   | `firebender.json`                              | `firebender.json` (rules and MCP in same file)                                | -                         | -                            |
+| Factory Droid          | `factory`      | `AGENTS.md`                                    | `.factory/mcp.json`                                                           | `.factory/skills/`        | -                            |
+| Mistral (Mistral Vibe) | `mistral`      | `AGENTS.md`                                    | `.vibe/config.toml` (internal-only MCP path; see note below)                  | `.vibe/skills/`           | -                            |
+| JetBrains AI Assistant | `jetbrains-ai` | `.aiassistant/rules/AGENTS.md`                 | -                                                                             | -                         | -                            |
 
 Use the identifier in `default_agents` and with `--agents` (for example,
-`default_agents = ["claude", "opencode", "qwen"]`). Identifiers are matched
-case-insensitively.
+`default_agents = ["claude", "opencode", "qwen"]`). Selectors match exact
+identifiers case-insensitively first, then fall back to case-insensitive
+substring matching against the agent's display name. Note that `agentsmd` has
+display name `AgentsMd` (so `"agents.md"` will not match) and `mistral` has
+display name `Mistral` (so `"mistral vibe"` and `"vibe"` will not match).
+
+**Agent-specific notes:**
+
+- **Firebase Studio (`firebase`)**: supports stdio MCP only (`supportsMcpRemote() === false`). Remote MCP servers are rewritten to stdio via `npx -y mcp-remote@latest <url>` with `--header` arguments and `type` stripped.
+- **Gemini CLI (`gemini-cli`) & Qwen Code (`qwen`)**: `.gemini/settings.json` and `.qwen/settings.json` are always written as `contextFileName` sidecars even when MCP is disabled or no MCP servers are configured.
+- **Internal-only MCP paths (`crush`, `amazonqcli`, `mistral`, `roo`)**: `.crush.json`, `.amazonq/mcp.json`, `.vibe/config.toml`, and `.roo/mcp.json` are currently not added to `.gitignore` automatically unless `output_path_config` is explicitly set in `ruler.toml`.
 
 ## Getting Started
 
@@ -114,13 +126,13 @@ npx @intellectronica/ruler apply
 
 ### Project Initialisation
 
-1. Navigate to your project's root directory
-2. Run `ruler init`
+1. Navigate to your project's root directory (or pass `--project-root <path>`, which defaults to the current working directory and is ignored when `--global` is set)
+2. Run `ruler init` (local `init` refuses to run inside an existing `.ruler/` directory)
 3. This creates:
 
 - `.ruler/` directory
-- `.ruler/AGENTS.md`: The primary starter Markdown file for your rules
-- `.ruler/ruler.toml`: The main configuration file for Ruler (now contains sample MCP server sections; legacy `.ruler/mcp.json` no longer scaffolded)
+- `.ruler/AGENTS.md`: The primary starter Markdown file for your rules (created even if legacy `.ruler/instructions.md` already exists, in which case `AGENTS.md` takes precedence)
+- `.ruler/ruler.toml`: The main configuration file for Ruler (contains commented-out `[mcp_servers.example_stdio]` and `[mcp_servers.example_remote]` templates; legacy `.ruler/mcp.json` is no longer scaffolded)
 - (Optional legacy fallback) If you previously used `.ruler/instructions.md`, it is still respected when `AGENTS.md` is absent. (The prior runtime warning was removed.)
 
 Additionally, you can create a global configuration to use when no local `.ruler/` directory is found:
@@ -129,7 +141,7 @@ Additionally, you can create a global configuration to use when no local `.ruler
 ruler init --global
 ```
 
-The global configuration will be created to `$XDG_CONFIG_HOME/ruler` (default: `~/.config/ruler`).
+The global configuration will be created at `$XDG_CONFIG_HOME/ruler` (default: `~/.config/ruler`).
 
 ## Core Concepts
 
@@ -138,12 +150,15 @@ The global configuration will be created to `$XDG_CONFIG_HOME/ruler` (default: `
 This is your central hub for all AI agent instructions:
 
 - **Primary File Order & Precedence**:
-  1. A repository root `AGENTS.md` (outside `.ruler/`) if present (highest precedence, prepended)
+  1. A repository root `AGENTS.md` (outside `.ruler/`) if present (highest precedence, prepended; skipped when it is Ruler-generated and `.ruler/` contains rule files or an excluded `.ruler/agents/` directory, and not prepended when using global `$XDG_CONFIG_HOME/ruler`)
   2. `.ruler/AGENTS.md` (new default starter file)
   3. Legacy `.ruler/instructions.md` (used as the primary file only if `.ruler/AGENTS.md` is absent; no longer emits a deprecation warning)
   4. Remaining discovered `.md` files under `.ruler/` (and subdirectories) in sorted order, including `instructions.md` when both top-level files exist
-- **Rule Files (`*.md`)**: Discovered recursively from `.ruler/` or `$XDG_CONFIG_HOME/ruler` and concatenated in the order above
-- **Concatenation Marker**: Each file's content is prepended with `<!-- Source: <relative_path_to_md_file> -->` for traceability
+- **Rule Files (`*.md`)**: Discovered recursively from `.ruler/` or `$XDG_CONFIG_HOME/ruler` and concatenated in the order above, with the following exclusions:
+  - `.ruler/skills/` is always skipped; `.ruler/agents/` is skipped unless `[agents] include_in_rules = true`
+  - Configured `.md` output paths (`output_path`, `output_path_instructions`, `output_path_config`) are excluded
+  - Symlinks resolving outside `.ruler/` (or a root `AGENTS.md` symlink resolving outside the repository root) are skipped
+- **Concatenation Marker**: Each file's content is prepended with `<!-- Source: <relative_path_to_md_file> -->` relative to the project root (the parent of `.ruler/`, e.g. `<!-- Source: .ruler/AGENTS.md -->` or `<!-- Source: AGENTS.md -->`, or `ruler/AGENTS.md` for global XDG config). `AGENTS.md`-based outputs also prepend `<!-- Generated by Ruler -->`.
 - **`ruler.toml`**: Master configuration for Ruler's behavior, agent selection, output paths, and MCP server settings
 - **`mcp.json`**: (Legacy, deprecated) Shared MCP server settings - no longer scaffolded but still supported for backward compatibility
 
@@ -151,7 +166,7 @@ This ordering lets you keep a short, high-impact root `AGENTS.md` (e.g. executiv
 
 ### Nested Rule Loading
 
-Ruler now supports **nested rule loading** with the `--nested` flag, enabling context-specific instructions for different parts of your project:
+Ruler supports **nested rule loading** with the `--nested` flag (or `nested = true` in `ruler.toml`), enabling context-specific instructions for different parts of your project:
 
 ```
 project/
@@ -171,17 +186,23 @@ project/
 
 **How it works:**
 
-- Discover all `.ruler/` directories in the project hierarchy
-- Load and concatenate rules from each directory in order
+- Discover all `.ruler/` directories in the project hierarchy:
+  - Skips dot-directories (other than `.ruler`) and default build/fixture directories (`__fixtures__`, `__generated__`, `build`, `coverage`, `dist`, `fixtures`, `generated`, `node_modules`, `temp`, `tmp`).
+  - Stops at nested `.git` boundaries (both `.git/` directories and `gitdir:` files, including linked worktrees and submodules).
+- Process discovered `.ruler/` directories **deepest-first** and **independently**: each directory's rules and MCP configuration are applied to its own parent directory without merging rules or MCP servers from parent `.ruler/` directories.
 - Decide whether nested mode is enabled using the following precedence:
   1. `ruler apply --nested` (or `--no-nested`) takes top priority
   2. `nested = true` in `ruler.toml`
   3. Default to disabled when neither option is provided
 - When a run is nested, downstream configs are forced to keep `nested = true`. If a child config attempts to disable it, Ruler keeps nested processing active and emits a warning in the logs.
-- Nested processing carries forward each directory's own MCP bundle and configuration settings so that generated files remain scoped to their source directories while being normalized back to the project root.
+- **Scoping details**:
+  - `--local-only` does not disable nested `.ruler/` discovery; it only disables fallback to global `$XDG_CONFIG_HOME/ruler/ruler.toml` when a nested `.ruler/` lacks its own `ruler.toml`.
+  - `[gitignore]` (`enabled` / `local`) is taken from the root config and writes normalized paths to the root ignore file.
+  - `backup` precedence is `CLI > child config > root config > true`.
+  - `skills` and `subagents` run per nested directory using each directory's own settings.
 
 > [!CAUTION]
-> Nested mode is experimental and may change in future releases. The CLI logs this warning the first time a nested run is detected so you know the behavior may evolve.
+> Nested mode is experimental and may change in future releases. The CLI logs `"Nested mode is experimental and may change in future releases."` to stderr on every nested `apply` or `revert` run.
 
 **Perfect for:**
 
@@ -233,28 +254,31 @@ The `apply` command searches upward from `--project-root` (default: current dire
 
 ### Options
 
-| Option                         | Description                                                               |
-| ------------------------------ | ------------------------------------------------------------------------- |
-| `--project-root <path>`        | Project root path (default: current directory).                           |
-| `--agents <agent1,agent2,...>` | Comma-separated agent names to target (see supported list below).         |
-| `--config <path>`              | Custom `ruler.toml` path.                                                 |
-| `--mcp` / `--with-mcp`         | Enable applying MCP server configurations (default: true).                |
-| `--no-mcp`                     | Disable applying MCP server configurations.                               |
-| `--mcp-overwrite`              | Overwrite native MCP config instead of merging.                           |
-| `--gitignore`                  | Enable automatic .gitignore updates (default: true).                      |
-| `--no-gitignore`               | Disable automatic .gitignore updates.                                     |
-| `--gitignore-local`            | Write managed ignore entries to `.git/info/exclude` instead.              |
-| `--nested`                     | Enable nested rule loading (default: inherit from config or disabled).    |
-| `--no-nested`                  | Disable nested rule loading even if `nested = true` in config.            |
-| `--backup`                     | Enable creation of `.bak` backup files (default: from config or enabled). |
-| `--no-backup`                  | Disable creation of `.bak` backup files.                                  |
-| `--skills`                     | Enable skills support (experimental, default: enabled).                   |
-| `--no-skills`                  | Disable skills support.                                                   |
-| `--subagents`                  | Enable subagents support (experimental, default: disabled).               |
-| `--no-subagents`               | Disable subagents support.                                                |
-| `--dry-run`                    | Preview changes without writing files.                                    |
-| `--local-only`                 | Skip `$XDG_CONFIG_HOME` when looking for configuration.                   |
-| `--verbose` / `-v`             | Display detailed output during execution.                                 |
+| Option                         | Description                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `--project-root <path>`        | Project root path (default: current directory).                                                                   |
+| `--agents <agent1,agent2,...>` | Comma-separated agent selectors (see supported list above; matches exact identifiers or display-name substrings). |
+| `--config <path>`              | Custom `ruler.toml` path.                                                                                         |
+| `--mcp` / `--with-mcp`         | Enable applying MCP server configurations (default: true).                                                        |
+| `--no-mcp`                     | Disable applying MCP server configurations.                                                                       |
+| `--mcp-overwrite`              | Overwrite native MCP config instead of merging.                                                                   |
+| `--gitignore`                  | Enable automatic `.gitignore` updates (default: true).                                                            |
+| `--no-gitignore`               | Disable automatic `.gitignore` updates.                                                                           |
+| `--gitignore-local`            | Write managed ignore entries to `.git/info/exclude` instead.                                                      |
+| `--no-gitignore-local`         | Write managed ignore entries to `.gitignore` instead of `.git/info/exclude`.                                      |
+| `--nested`                     | Enable nested rule loading (default: inherit from config or disabled).                                            |
+| `--no-nested`                  | Disable nested rule loading even if `nested = true` in config.                                                    |
+| `--backup`                     | Enable creation of `.bak` backup files (default: from config or enabled).                                         |
+| `--no-backup`                  | Disable creation of `.bak` backup files.                                                                          |
+| `--skills`                     | Enable skills support (experimental, default: enabled).                                                           |
+| `--no-skills`                  | Disable skills support.                                                                                           |
+| `--subagents`                  | Enable subagents support (experimental, default: disabled).                                                       |
+| `--no-subagents`               | Disable subagents support.                                                                                        |
+| `--dry-run`                    | Preview changes without writing files.                                                                            |
+| `--local-only`                 | Skip `$XDG_CONFIG_HOME` when looking for configuration.                                                           |
+| `--verbose` / `-v`             | Display detailed output during execution.                                                                         |
+
+> **CLI Notes:** Standard `--help` and `--version` flags are available, and boolean flags also support `--no-*` negation (for example, `--no-mcp-overwrite`, `--no-dry-run`, `--no-local-only`, `--no-keep-backups`). Option parsing is strict: unknown flags, repeated single-value string flags (`--project-root`, `--agents`, `--config`), and empty `--agents` tokens fail with an error. `apply`, `revert`, and non-global `init` refuse to run from inside a `.ruler/` directory.
 
 ### Common Examples
 
@@ -314,7 +338,10 @@ ruler apply --no-mcp --no-gitignore
 
 ## Usage: The `revert` Command
 
-The `revert` command restores supported agent configuration files from backups (`.bak` files) when available, or removes Ruler-generated files. It does not explicitly revert subagent propagation.
+The `revert` command restores supported agent configuration files from backups (`.bak` files) when available, or removes Ruler-generated files. It does not revert **skills** or **subagents**.
+
+- **Provenance verification**: `.bak` files are restored only when a matching `.ruler-generated` provenance sidecar exists; files without a verified backup are deleted only when Ruler provenance exists (and unverified `.bak` files are always preserved regardless of `--keep-backups`).
+- **Full-revert cleanup**: Auxiliary file cleanup (such as `.gemini/settings.json`, `.mcp.json`, `.cursor/mcp.json`, `.junie/mcp/mcp.json`, `.kilocode/mcp.json`, `config.toml`, and `.vscode/settings.json` `augment.advanced`) and managed `.gitignore`/`.git/info/exclude` block removal run **only** on a full revert (when all 33 registered agents are selected).
 
 ### Why Revert is Needed
 
@@ -381,14 +408,21 @@ ruler revert --keep-backups
 
 ### Location
 
-Defaults to `.ruler/ruler.toml` in the project root. Override with `--config` CLI option.
+Ruler searches upward from `--project-root` for the nearest safe `.ruler/ruler.toml`, falling back to `$XDG_CONFIG_HOME/ruler/ruler.toml` (default: `~/.config/ruler/ruler.toml`) unless `--local-only` is passed. Override with the `--config` CLI option.
 
 ### Complete Example
 
+`ruler.toml` is validated strictly with Zod: unknown keys or sections throw a validation error.
+
 ```toml
 # Default agents to run when --agents is not specified
-# Matches identifiers case-insensitively; otherwise matches display-name substrings
+# Matches exact identifiers case-insensitively first, then display-name substrings.
+# Per-agent [agents.<name>] enabled = true/false overrides default_agents when --agents is omitted
+# (whereas --agents ignores [agents.<name>] enabled).
 default_agents = ["copilot", "claude", "aider"]
+
+# Enable nested rule loading for all discovered .ruler/ directories (default: false)
+nested = false
 
 # --- Global MCP Server Configuration ---
 [mcp]
@@ -408,6 +442,8 @@ args = ["-y", "@modelcontextprotocol/server-git", "--repository", "."]
 
 [mcp_servers.remote_api]
 url = "https://api.example.com"
+# Optional numeric timeout in milliseconds (OpenCode only; stripped with a warning for other agents)
+timeout = 30000
 
 [mcp_servers.remote_api.headers]
 Authorization = "Bearer your-token"
@@ -424,6 +460,21 @@ local = false
 # Enable/disable creation of .bak backup files (default: true)
 enabled = true
 
+# --- Skills Configuration (Experimental) ---
+[skills]
+# Enable/disable skills propagation from .ruler/skills/ (default: true)
+enabled = true
+
+# --- Subagents Configuration (Experimental) ---
+# Legacy [subagents] is also accepted as a deprecated fallback.
+[agents]
+# Enable/disable native subagent propagation from .ruler/agents/ (default: false)
+enabled = false
+# Also append .ruler/agents/*.md into top-level rule files (default: false)
+include_in_rules = false
+# Remove stale Ruler-managed subagent files when disabled or deselected (default: false)
+cleanup_orphaned = false
+
 # --- Agent-Specific Configurations ---
 [agents.copilot]
 enabled = true
@@ -431,6 +482,10 @@ enabled = true
 [agents.claude]
 enabled = true
 output_path = "CLAUDE.md"
+
+# Agent-specific MCP server overrides (highest precedence for this agent)
+[agents.claude.mcp_servers.remote_api]
+url = "https://claude-mcp.example.com"
 
 [agents.aider]
 enabled = true
@@ -484,11 +539,24 @@ enabled = true
 output_path = "WARP.md"
 ```
 
+**Selector and path validation:**
+
+- Blank or unrecognised agent selectors in `--agents`, `default_agents`, or `[agents.<name>]` throw an error.
+- Configured `output_path`, `output_path_instructions`, and `output_path_config` values must resolve inside `projectRoot` and may not target `.ruler/` source files (only paths under `.ruler/.generated/` with non-symlinked components are permitted).
+
 ### Configuration Precedence
 
 1. **CLI flags** (e.g., `--agents`, `--no-mcp`, `--mcp-overwrite`, `--no-gitignore`)
+   - Note: `--mcp` / `--with-mcp` defaults to `true` and does **not** override `[mcp] enabled = false` or `[agents.<name>.mcp] enabled = false` (effective value is `cliMcpEnabled && (agentConfig?.mcp?.enabled ?? config.mcp?.enabled ?? true)`). There is also no CLI flag to override `merge_strategy = "overwrite"` back to `"merge"`.
 2. **Settings in `ruler.toml`** (`default_agents`, specific agent settings, global sections)
-3. **Ruler's built-in defaults** (all agents enabled, standard output paths, MCP enabled with 'merge')
+3. **Ruler's built-in defaults**:
+   - All agents enabled with standard output paths
+   - `[mcp]`: `enabled = true`, `merge_strategy = "merge"`
+   - `[gitignore]`: `enabled = true`, `local = false`
+   - `[backup]`: `enabled = true`
+   - `[skills]`: `enabled = true`
+   - `[agents]`: `enabled = false`, `include_in_rules = false`, `cleanup_orphaned = false`
+   - `nested = false`
 
 ## MCP (Model Context Protocol) Server Configuration
 
@@ -537,7 +605,7 @@ oauth = { clientId = "CLAUDE_ID", callbackPort = 3118 }
 
 ### Legacy `.ruler/mcp.json` (Deprecated)
 
-For backward compatibility, you can still use the JSON format; a warning is issued encouraging migration to TOML. The file is no longer created during `ruler init`.
+For backward compatibility, you can still use the JSON format; a warning is issued encouraging migration to TOML. The file is no longer created during `ruler init`. JSONC comments and trailing commas are stripped (while preserving quoted strings), `"servers"` is accepted alongside `"mcpServers"`, and `command` should be a string (arrays silently keep only `command[0]`).
 
 ```json
 {
@@ -562,11 +630,12 @@ For backward compatibility, you can still use the JSON format; a warning is issu
 
 When both TOML and JSON configurations are present:
 
-1. **TOML servers take precedence** over JSON servers with the same name
-2. **Servers are merged** from both sources (unless using overwrite strategy)
-3. **Deprecation warning** is shown encouraging migration to TOML (warning shown once per run)
+1. **Servers from `mcp.json` and `[mcp_servers.*]` are always merged** (`{ ...jsonMcpServers, ...tomlMcpServers }`), with TOML servers taking precedence over JSON servers of the same name.
+2. **Agent-specific `[agents.<agent>.mcp_servers.<name>]`** definitions form the highest-precedence layer for that agent.
+3. **`merge_strategy = "overwrite"`** governs only how Ruler writes into each agent's native MCP config file (replacing existing servers there rather than merging with them); it does not disable merging `mcp.json` with `[mcp_servers.*]`.
+4. **Deprecation warning**: shown once per `.ruler/` directory (so multiple warnings can appear in nested mode).
 
-### Server Types
+### Server Types and Per-Agent Transforms
 
 **Local/stdio servers** require a `command` field:
 
@@ -579,7 +648,7 @@ args = ["server.js"]
 DEBUG = "1"
 ```
 
-**Remote servers** require a `url` field (headers optional; bearer Authorization token auto-extracted for OpenHands when possible):
+**Remote servers** require a `url` field (headers optional):
 
 ```toml
 [mcp_servers.remote_server]
@@ -588,6 +657,21 @@ url = "https://api.example.com"
 [mcp_servers.remote_server.headers]
 Authorization = "Bearer token"
 ```
+
+**Normalization and transport transforms:**
+
+- Any user-supplied `type` (such as `type = "http"` in the Claude example above) is normalized internally to `'remote'` or `'stdio'`, then rewritten or stripped per agent. Servers with both `command` and `url` normalize to remote with a warning; `args` is stripped on remote servers, and `url`, `headers`, `auth`, and `oauth` are stripped on stdio servers.
+- **`timeout`**: optional numeric value used by OpenCode only; stripped with a warning for other agents.
+- **Standard JSON merges**: during merges, alias keys (`mcp`, `mcpServers`, `servers`, `mcp_servers`, `context_servers`) are consolidated into the agent's canonical server key.
+- **Per-agent output formats**:
+  - **Claude Code, Aider, GitHub Copilot, CodeBuddy, Crush**: remote `type` is rewritten to `sse` or `http` (`crush` writes under top-level `mcp`).
+  - **Kilo Code**: remote `type` is rewritten to `streamable-http`.
+  - **Factory Droid**: remote `type` is rewritten to `http`.
+  - **Firebase Studio**: stdio-only; remote servers are rewritten to `npx -y mcp-remote@latest <url>` with `--header` arguments and `type` stripped.
+  - **Gemini CLI, Zed, Codex CLI**: `type` is stripped. Zed writes under `context_servers` with `source: "custom"`. Codex CLI writes remote `headers` as `http_headers` in `.codex/config.toml`.
+  - **OpenCode**: `type` is mapped to `local` or `remote`, with `environment`, `enabled: true`, and `$schema`.
+  - **Mistral (`mistral`)**: written as `[[mcp_servers]]` entries in `.vibe/config.toml` with `transport = "stdio"` or `"http"`.
+  - **OpenHands**: remote URLs matching the path-segment heuristic `/\/sse(\/|$)/i` become `sse_servers` and others become `shttp_servers`, merged by URL. Only `Authorization: Bearer <token>` (alone or paired with `Content-Type`/`Accept`, at most 2 headers) is supported and extracted into `api_key`; any other headers throw an error.
 
 Ruler uses this configuration with the `merge` (default) or `overwrite` strategy, controlled by `ruler.toml` or CLI flags.
 
@@ -609,7 +693,7 @@ Ruler can manage and propagate skills to supported AI agents. Skills are stored 
 
 Skills are specialized knowledge packages that extend AI agent capabilities with domain-specific expertise, workflows, or tool integrations. Ruler discovers skills in your `.ruler/skills/` directory and propagates them to compatible agents:
 
-- **Agents with native skills support**: Skills are copied directly to each agent's native skills directory:
+- **Agents with native skills support (19 agents across 15 unique directories)**: Skills are copied directly to each agent's native skills directory:
   - **Claude Code**: `.claude/skills/`
   - **CodeBuddy**: `.codebuddy/skills/`
   - **GitHub Copilot**: `.github/skills/`
@@ -617,18 +701,25 @@ Skills are specialized knowledge packages that extend AI agent capabilities with
   - **OpenAI Codex CLI**: `.agents/skills/` (shared with Goose, Amp, and Zed)
   - **OpenCode**: `.opencode/skills/`
   - **Pi Coding Agent**: `.pi/skills/`
-  - **Goose**: `.agents/skills/`
-  - **Amp**: `.agents/skills/` (shared with Goose)
-  - **Zed**: `.agents/skills/` (shared with Goose)
+  - **Goose**: `.agents/skills/` (shared with Codex CLI, Amp, and Zed)
+  - **Amp**: `.agents/skills/` (shared with Codex CLI, Goose, and Zed)
+  - **Zed**: `.agents/skills/` (shared with Codex CLI, Goose, and Amp)
   - **Antigravity**: `.agent/skills/`
   - **Factory Droid**: `.factory/skills/`
-  - **Mistral Vibe**: `.vibe/skills/`
-  - **Roo Code**: `.roo/skills/`
+  - **Mistral (`mistral`, Mistral Vibe)**: `.vibe/skills/`
+  - **RooCode (`roo`)**: `.roo/skills/`
   - **Gemini CLI**: `.gemini/skills/`
   - **Junie**: `.junie/skills/`
   - **Cursor**: `.cursor/skills/`
   - **Windsurf**: `.windsurf/skills/`
   - **Kiro**: `.kiro/skills/`
+
+**Propagation behaviour:**
+
+- **Ownership manifest & collision safety**: Each target directory tracks Ruler-managed entries in `.ruler-managed.json`. Pre-existing unmanaged top-level collisions are silently skipped.
+- **Copying & symlinks**: When at least one valid skill (containing `SKILL.md`) is discovered, Ruler copies all regular top-level entries from `.ruler/skills/` into each selected target directory; if zero valid skills are found, propagation returns early without copying. Symlinks are skipped.
+- **Cleanup when disabled**: When skills are disabled (`--no-skills` or `[skills] enabled = false`), Ruler cleans up Ruler-managed entries across all 15 unique native skills directories.
+- **Nested isolation**: In nested mode, skills are discovered and propagated independently per `.ruler/` directory.
 
 ### Skills Directory Structure
 
@@ -681,29 +772,20 @@ If you run Ruler for agents that do not support native skills, Ruler logs a warn
 
 ### `.gitignore` Integration
 
-When skills support is enabled and gitignore integration is active, Ruler automatically adds:
+When skills support and gitignore integration are enabled, `.ruler/skills/` exists with regular top-level entries, and one or more native-skills agents are selected, Ruler adds each target's manifest and managed top-level entries (leading `/`, no trailing `/`) to the managed Ruler block—for example:
 
-- `.claude/skills/` (for Claude Code and Kilo Code)
-- `.codebuddy/skills/` (for CodeBuddy)
-- `.github/skills/` (for GitHub Copilot)
-- `.agents/skills/` (for OpenAI Codex CLI, Goose, Amp, and Zed)
-- `.opencode/skills/` (for OpenCode)
-- `.pi/skills/` (for Pi Coding Agent)
-- `.agent/skills/` (for Antigravity)
-- `.factory/skills/` (for Factory Droid)
-- `.vibe/skills/` (for Mistral Vibe)
-- `.roo/skills/` (for Roo Code)
-- `.gemini/skills/` (for Gemini CLI)
-- `.junie/skills/` (for Junie)
-- `.cursor/skills/` (for Cursor)
-- `.windsurf/skills/` (for Windsurf)
-- `.kiro/skills/` (for Kiro)
+```gitignore
+/.claude/skills/.ruler-managed.json
+/.claude/skills/my-skill
+/.agents/skills/.ruler-managed.json
+/.agents/skills/my-skill
+```
 
-to your `.gitignore` file within the managed Ruler block.
+Whole skill directories are not ignored, so user-created skills in the same target directory remain unaffected. When `[gitignore] local = true` or `--gitignore-local` is active, these entries are written to `.git/info/exclude` instead of `.gitignore`.
 
 ### Requirements
 
-- **For agents with native skills support** (Claude Code, CodeBuddy, GitHub Copilot, Kilo Code, OpenAI Codex CLI, OpenCode, Pi Coding Agent, Goose, Amp, Zed, Antigravity, Factory Droid, Mistral Vibe, Roo Code, Gemini CLI, Junie, Cursor, Windsurf, Kiro): No additional requirements.
+- **For agents with native skills support** (Claude Code, CodeBuddy, GitHub Copilot, Kilo Code, OpenAI Codex CLI, OpenCode, Pi Coding Agent, Goose, Amp, Zed, Antigravity, Factory Droid, Mistral, RooCode, Gemini CLI, Junie, Cursor, Windsurf, Kiro): No additional requirements.
 
 ### Validation
 
@@ -716,23 +798,26 @@ Warnings don't prevent propagation but help identify potential issues.
 
 When OpenCode is selected, Ruler also checks skill YAML frontmatter against
 the [OpenCode skills contract](https://opencode.ai/docs/skills/): a 1–64 character
-lowercase, hyphen-separated `name` matching the containing directory, and a
-non-empty `description` of at most 1024 characters. Duplicate source names and
-conflicting native skill copies are reported. Identical copies in multiple
-agent directories do not produce a Ruler conflict warning. OpenCode itself can
-still report duplicate names because it also discovers `.claude/skills/` and
-`.agents/skills/`. These diagnostics do not filter or rewrite skills: metadata,
-scripts, and supporting assets are copied unchanged.
+`name` matching `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` (lowercase letters and digits,
+single-hyphen separated; no leading, trailing, or consecutive hyphens) and
+matching the containing directory, plus a non-empty `description` of at most
+1024 characters. Duplicate source names and conflicting native skill copies are
+reported. Identical copies in multiple agent directories do not produce a Ruler
+conflict warning, though OpenCode itself can still report duplicate names
+because it also discovers `.claude/skills/` and `.agents/skills/` (and stale
+native copies left in `.claude/skills/` or `.agents/skills/` can also trigger
+OpenCode conflict diagnostics). These diagnostics do not filter or rewrite
+skills: metadata, scripts, and supporting assets are copied unchanged.
 
 ### Dry-Run Mode
 
-Test skills propagation without making changes:
+Test skills propagation without writing files:
 
 ```bash
-ruler apply --dry-run
+ruler apply --dry-run --verbose
 ```
 
-This shows which skills would be copied.
+`--dry-run` skips all file writes. With `--verbose`, Ruler logs only the discovered skill count and target directories; individual managed entry paths appear only indirectly in the `.gitignore` dry-run output when gitignore integration is enabled.
 
 ### Example Workflow
 
@@ -740,6 +825,11 @@ This shows which skills would be copied.
 # 1. Add a skill to your project
 mkdir -p .ruler/skills/my-skill
 cat > .ruler/skills/my-skill/SKILL.md << 'EOF'
+---
+name: my-skill
+description: Project-specific TypeScript, testing, and code style guidelines.
+---
+
 # My Custom Skill
 
 This skill provides specialized knowledge for...
@@ -764,8 +854,8 @@ ruler apply
 #    - Pi Coding Agent: .pi/skills/my-skill/
 #    - Antigravity: .agent/skills/my-skill/
 #    - Factory Droid: .factory/skills/my-skill/
-#    - Mistral Vibe: .vibe/skills/my-skill/
-#    - Roo Code: .roo/skills/my-skill/
+#    - Mistral (Mistral Vibe): .vibe/skills/my-skill/
+#    - RooCode: .roo/skills/my-skill/
 #    - Gemini CLI: .gemini/skills/my-skill/
 #    - Junie: .junie/skills/my-skill/
 #    - Cursor: .cursor/skills/my-skill/
@@ -824,14 +914,14 @@ a structured verdict.
 
 **Optional frontmatter fields:**
 
-| Field           | Type     | Used by                                                                                                            | Default behavior                                   |
-| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| `tools`         | string[] | Claude & CodeBuddy (verbatim), Copilot (mapped to aliases), OpenCode (mapped to permissions)                       | Cursor / Codex ignore; omitted if absent.          |
-| `model`         | string   | All six targets                                                                                                    | Cursor defaults to `inherit`; others omit.         |
-| `readonly`      | boolean  | Cursor (verbatim), Codex (`sandbox_mode`), Copilot (`disable-model-invocation`), OpenCode (restricted permissions) | Defaults to `false` for Cursor; omitted otherwise. |
-| `is_background` | boolean  | Cursor (verbatim), CodeBuddy (`background`)                                                                        | Defaults to `false` for Cursor; omitted otherwise. |
+| Field           | Type                 | Used by                                                                                                                                    | Default behavior                                                                                                                                                                                                                                                                                                             |
+| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tools`         | `string \| string[]` | Claude & CodeBuddy (verbatim), Copilot (mapped to aliases), OpenCode (mapped to permissions)                                               | Comma-separated strings are split and trimmed. Cursor / Codex ignore; omitted if absent.                                                                                                                                                                                                                                     |
+| `model`         | `string`             | All six targets                                                                                                                            | Cursor defaults to `inherit`. Claude & CodeBuddy emit `model` verbatim including `inherit` (omit only if absent). Copilot omits `inherit`. Codex omits `inherit` and drops Claude aliases (`sonnet`, `opus`, `haiku`; warns only with `--verbose` or `--dry-run`). OpenCode omits `inherit`/absent and rejects bare aliases. |
+| `readonly`      | `boolean`            | Claude Code (verbatim), Cursor (verbatim), Codex (`sandbox_mode`), Copilot (`disable-model-invocation`), OpenCode (restricted permissions) | Defaults to `false` for Cursor; omitted by CodeBuddy and others when absent. When `readonly: true` and `tools` is absent, OpenCode still emits `permission` with `"*": deny` and `READONLY_TOOLS` allowed.                                                                                                                   |
+| `is_background` | `boolean`            | Claude Code (verbatim), Cursor (verbatim), CodeBuddy (`background`)                                                                        | Defaults to `false` for Cursor; omitted otherwise. OpenCode emits a warning when `is_background: true`.                                                                                                                                                                                                                      |
 
-For GitHub Copilot, source `tools` (Claude vocabulary: `Read`, `Grep`, `Bash`, …) are translated to Copilot's aliases (`read`, `search`, `execute`, …). Tools that do not have a Copilot equivalent are dropped silently on a normal apply; pass `--verbose` (or use `--dry-run` to preview) to see which tools were dropped.
+For GitHub Copilot, Ruler unconditionally emits `'user-invocable': true`, and source `tools` (Claude vocabulary: `Read`, `Grep`, `Bash`, …) are translated to Copilot's aliases (`read`, `search`, `execute`, …). Tools that do not have a Copilot equivalent are dropped silently on a normal apply; pass `--verbose` (or use `--dry-run` to preview) to see which tools were dropped.
 
 ### OpenCode models, providers, and permissions
 
@@ -880,31 +970,33 @@ not maintain a provider allowlist or make network requests during generation.
 Ruler always emits `mode: subagent`. It preserves nested source paths and omits
 the source `name` field so OpenCode derives the name from the relative path
 (for example, `review/security.md` becomes `review/security`). Target overrides
-are consumed only by OpenCode and are not emitted to Claude, Cursor, Codex, or
-Copilot. Currently the supported OpenCode overrides are `model` and `permission`.
-Root-level names `build`, `plan`, `general`, `explore`, `compaction`, `title`,
-and `summary` are reserved to avoid replacing OpenCode's built-in agents.
-Rename those source files or place them in a subdirectory (for example,
-`team/build.md`).
+are consumed only by OpenCode and are not emitted to Claude, CodeBuddy, Cursor,
+Codex, or Copilot. Currently the supported OpenCode overrides are `model` and
+`permission`. Root-level names `build`, `plan`, `general`, `explore`,
+`compaction`, `title`, and `summary` are reserved to avoid replacing OpenCode's
+built-in agents. Rename those source files or place them in a subdirectory (for
+example, `team/build.md`).
 
 Source `tools` are mapped to OpenCode permissions (`Read` → `read`, `Bash` →
-`bash`, `Edit`/`Write` → `edit`, `Task` → `task`, `Skill` → `skill`, and the
-corresponding search/web tools). An explicit tool list starts with `"*": deny`;
-an empty list denies every tool. Unknown tools are omitted with a warning.
-`targets.opencode.permission` overrides the mapped entries and supports
-`allow`, `ask`, `deny`, and ordered pattern rules, including `skill` and `task`.
-Pattern order is preserved because OpenCode uses the last matching rule.
-The permissions `webfetch`, `websearch`, `todowrite`, `question`, and `doom_loop`
-accept only a single action, not pattern maps. Permission maps must be YAML
-mappings; timestamps and other special YAML values are rejected.
+`bash`, `Edit`/`Write` → `edit`, `Task` → `task`, `Skill` → `skill`, `TodoWrite`
+→ `todowrite`, and the corresponding search/web tools `Grep`, `Glob`, `WebFetch`,
+`WebSearch`). An explicit tool list starts with `"*": deny`; an empty list
+denies every tool. Unknown tools are omitted with a warning.
+`targets.opencode.permission` overrides the mapped entries and supports `allow`,
+`ask`, `deny`, and ordered pattern rules, including `skill` and `task`. Pattern
+order is preserved because OpenCode uses the last matching rule. The permissions
+`webfetch`, `websearch`, `todowrite`, `question`, and `doom_loop` accept only a
+single action, not pattern maps. Permission maps must be YAML mappings;
+timestamps and other special YAML values are rejected.
 
-`readonly: true` uses a conservative permission policy: only reading, searching,
-loading skills, and fetching web information may be enabled. Shell, edits,
-delegation, and unlisted tools remain denied. Conflicting explicit overrides
-produce a diagnostic. These are OpenCode tool permissions, not an OS sandbox.
-An override of `"*"` must retain a global `deny`: either `"*": deny` or a pattern
-map containing `"*": deny` with only deny actions. Empty or partial wildcard
-maps are rejected because they would remove the global restriction.
+`readonly: true` uses a conservative permission policy: only `read`, `glob`,
+`grep`, `list`, `skill`, `webfetch`, and `websearch` may be enabled (and when
+`tools` is absent, Ruler emits `"*": deny` with those read-only tools allowed).
+Shell, edits, delegation, and unlisted tools remain denied. Conflicting explicit
+overrides produce a diagnostic. These are OpenCode tool permissions, not an OS
+sandbox. An override of `"*"` must retain a global `deny`: either `"*": deny` or
+a pattern map containing `"*": deny` with only deny actions. Empty or partial
+wildcard maps are rejected because they would remove the global restriction.
 `is_background: true` produces a warning: background execution is a runtime
 option, not a static field Ruler can translate.
 
@@ -927,7 +1019,7 @@ ruler apply --subagents   # enable subagent propagation for one run
 [agents]
 enabled = true
 # include_in_rules = true  # also append .ruler/agents/*.md into top-level CLAUDE.md / AGENTS.md (default: false)
-# cleanup_orphaned = true   # allow ruler to delete stale native subagent dirs (default: false)
+# cleanup_orphaned = true  # remove stale Ruler-managed subagent files and manifests (default: false)
 ```
 
 > **Note:** the previous release used `[subagents]` for these keys. `[subagents]` is still honored as a fallback with a deprecation warning, and will be removed in a future release. Please migrate to `[agents]`.
@@ -940,14 +1032,16 @@ CLI flags take precedence over `ruler.toml`, which takes precedence over the def
 
 Source files are validated at discovery time:
 
-- Files without YAML frontmatter are skipped with a warning.
-- Files missing required `name` or `description` are skipped with a warning.
+- Files without YAML frontmatter or with malformed YAML frontmatter are skipped with a warning.
+- Files missing required `name` or `description`, or with empty values, are skipped with a warning.
 - Files where `name` does not match the filename stem are skipped with a warning.
+- Invalid types for optional fields (`tools`, `model`, `readonly`, `is_background`) are skipped with a warning.
+- Errors inside `targets.opencode` are isolated to the OpenCode target: Ruler warns and skips updating OpenCode's subagents without skipping that subagent for other selected targets.
 - Unknown frontmatter keys are dropped (not errored).
 
 ### Dry-Run Mode
 
-Use `--dry-run` to preview which files would be written without touching disk.
+Use `--dry-run` to skip all file writes. Per-file `Write ...` plan lines are printed only for OpenCode; the other five targets emit generic status lines only when `--verbose` is also passed.
 
 ### `.gitignore` Integration
 
@@ -963,7 +1057,7 @@ Use `--no-gitignore` to opt out.
 
 ### Cleanup
 
-Subagent propagation does **not** currently have explicit `ruler revert` support. By default, `ruler apply` is non-destructive and leaves existing native subagent directories untouched when subagents are disabled or missing. To allow automatic cleanup of stale generated directories, set `[agents] cleanup_orphaned = true`, then disable subagents (`[agents] enabled = false` or `--no-subagents`) and run `ruler apply`.
+Subagent propagation does **not** currently have explicit `ruler revert` support. By default, `ruler apply` is non-destructive and leaves existing native subagent directories untouched when subagents are disabled, deselected, or missing. When `[agents] cleanup_orphaned = true` is set, Ruler removes only the files listed in `.ruler-managed.json` (plus `.ruler-managed.json` itself, deleting the target directory only if it becomes empty). This cleanup runs when subagents are disabled (`[agents] enabled = false` or `--no-subagents`), for deselected native-subagent targets when enabled, when `.ruler/agents/` is missing, or when `.ruler/agents/` contains zero valid subagents.
 
 ### Example Workflow
 
@@ -1004,14 +1098,16 @@ ruler apply
 
 ## `.gitignore` Integration
 
-Ruler automatically manages your `.gitignore` file to keep generated agent configuration files out of version control.
+Ruler automatically manages your `.gitignore` file (or `.git/info/exclude` in local mode) to keep generated agent configuration files out of version control.
 
 ### How it Works
 
-- Creates or updates `.gitignore` in your project root
-- Adds paths to a managed block marked with `# START Ruler Generated Files` and `# END Ruler Generated Files`
-- Preserves existing content outside this block
-- Sorts paths alphabetically and uses relative POSIX-style paths
+- Creates or updates `.gitignore` in your project root (or `.git/info/exclude` when `[gitignore] local = true` or `--gitignore-local` is set)
+- Adds repo-root-relative POSIX paths **prefixed with `/`** inside a managed block marked with `# START Ruler Generated Files` and `# END Ruler Generated Files`, sorted alphabetically
+- Deduplicates against entries already present outside the Ruler block and excludes `.ruler/` source files (only generated paths under `.ruler/.generated/` are included)
+- Also includes Ruler sidecar and manifest paths as applicable (`.bak`, `.ruler-generated`, and `.ruler-managed.json`)
+- Preserves existing content outside the managed block
+- **Linked worktrees (`--gitignore-local` / `[gitignore] local = true`)**: resolves and writes to (and `ruler revert` cleans from) the shared common git directory's `info/exclude`, which affects all linked worktrees, and fails closed on untrusted `gitdir:` pointers.
 
 ### Example `.gitignore` Section (sample - actual list depends on enabled agents)
 
@@ -1021,10 +1117,10 @@ node_modules/
 *.log
 
 # START Ruler Generated Files
-.aider.conf.yml
-.clinerules
-AGENTS.md
-CLAUDE.md
+/.aider.conf.yml
+/.clinerules
+/AGENTS.md
+/CLAUDE.md
 # END Ruler Generated Files
 
 dist/
@@ -1034,13 +1130,15 @@ dist/
 
 - **CLI flags**: `--gitignore`, `--no-gitignore`, `--gitignore-local`, `--no-gitignore-local`
 - **Configuration**: `[gitignore].enabled` and `[gitignore].local` in `ruler.toml`
-- **Default**: enabled
+- **Default**: enabled (`local = false`)
 
 ### Backup Control
 
 - **CLI flags**: `--backup`, `--no-backup`
 - **Configuration**: `[backup].enabled` in `ruler.toml`
 - **Default**: enabled
+- **Provenance & safety**: When backing up a pre-existing file, Ruler writes `<file>.bak` together with a `<file>.bak.ruler-generated` provenance sidecar. The original backup is preserved across repeated `ruler apply` runs. Ruler refuses to operate on symlinked or hard-linked targets/backups and fails closed if an unverified `<file>.bak` already exists without Ruler provenance.
+- **Ignore entries**: Primary `<outputPath>.bak` entries are added to the managed ignore block unconditionally when backups are enabled, whereas optional/MCP output `.bak` entries are added only when those backups exist with provenance.
 
 ## Practical Usage Scenarios
 
@@ -1061,7 +1159,7 @@ ruler apply
 
 ### Scenario 2: Working with worktrees
 
-When using the default `git worktree add` command (which is also run by agent apps such as Claude Code or Codex through the interface), the gitignored files are not copied over. You will need to ask your agent to run `ruler apply` at the start of every session.
+When using the default `git worktree add` command (which is also run by agent apps such as Claude Code or Codex through the interface), gitignored files are not copied over. You will need to run `ruler apply` in the new worktree (note also that `--gitignore-local` writes to the shared common git directory's `info/exclude`, so its ignore entries apply across all linked worktrees).
 
 As an alternative you can commit your default agents files to source control.
 
@@ -1083,7 +1181,7 @@ enabled = false
 /CLAUDE.md.bak
 ```
 
-To avoid having other contributors commit instructions outside of .ruler you can setup a github action to check there is no diff when running `ruler apply` in CI.
+To avoid having other contributors commit instructions outside of `.ruler/`, you can set up a GitHub Action to check there is no diff when running `ruler apply` in CI (the example below uses `pnpm` and matches `default_agents = ["claude", "codex"]`):
 
 ```yml
 # .github/workflows/ruler-check.yml
@@ -1122,11 +1220,11 @@ jobs:
       - name: Verify committed agent files match .ruler/
         run: |
           pnpm dlx @intellectronica/ruler apply --no-gitignore --no-mcp
-          DRIFT="$(git status --porcelain -- AGENTS.md CLAUDE.md .claude/skills .github/skills .agents/skills)"
+          DRIFT="$(git status --porcelain -- AGENTS.md CLAUDE.md .claude/skills .agents/skills)"
           if [ -n "$DRIFT" ]; then
             echo "::error::Committed agent files are out of sync with .ruler/. Run 'pnpm dlx @intellectronica/ruler apply --no-gitignore --no-mcp' and commit the result."
             echo "$DRIFT"
-            git --no-pager diff -- AGENTS.md CLAUDE.md .claude/skills .github/skills .agents/skills
+            git --no-pager diff -- AGENTS.md CLAUDE.md .claude/skills .agents/skills
             exit 1
           fi
           echo "Agent files are in sync with .ruler/."
@@ -1134,7 +1232,7 @@ jobs:
 
 ### Scenario 3: Complex Projects with Nested Rules
 
-For large projects with multiple components or services, enable nested rule loading so each directory keeps its own rules and MCP bundle:
+For large projects with multiple components or services, enable nested rule loading so each directory keeps its own independent rules and MCP bundle:
 
 ```bash
 # Set up nested .ruler directories
@@ -1159,10 +1257,10 @@ ruler apply --verbose
 ruler apply --no-nested
 ```
 
-This creates context-specific instructions for different parts of your project while maintaining global rules in the root `.ruler/` directory. Nested runs automatically keep every nested config enabled even if a child tries to disable it.
+Ruler processes discovered `.ruler/` directories deepest-first and independently (parent rules and MCP servers are not merged into child directories), skipping dot-directories, common build/fixture directories, and nested `.git` boundaries. Root `[gitignore]` settings govern ignore updates for all nested outputs. Nested runs automatically keep every nested config enabled even if a child tries to disable it.
 
 > [!NOTE]
-> The CLI prints "Nested mode is experimental and may change in future releases." the first time nested processing runs. Expect refinements in future versions.
+> The CLI prints `"Nested mode is experimental and may change in future releases."` to stderr on every nested `apply` or `revert` run. Expect refinements in future versions.
 
 ### Scenario 4: Team Standardization
 
@@ -1201,17 +1299,19 @@ jobs:
   check-ruler:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          # Supported engines: 20.19.0, 22.12.0, or 24.x (cache: 'npm' requires package-lock.json)
+          node-version: '24.x'
           cache: 'npm'
 
       - name: Install Ruler
         run: npm install -g @intellectronica/ruler
 
       - name: Apply Ruler configuration
-        run: ruler apply --no-gitignore
+        # Add --no-mcp as well if MCP configs are not committed to the repository
+        run: ruler apply --no-gitignore --no-backup
 
       - name: Check for uncommitted changes
         run: |
@@ -1243,8 +1343,12 @@ jobs:
 
 **Configuration validation errors:**
 
-- Ruler now validates `ruler.toml` format and will show specific error details
+- Ruler validates `ruler.toml` strictly and will show specific error details (including unknown keys or invalid selectors/paths)
 - Check that all configuration values match the expected types and formats
+
+**Codex 32 KiB project instructions budget warning:**
+
+- When generating instructions for OpenAI Codex CLI (`codex`), Ruler warns if the `<!-- Generated by Ruler -->` header plus the concatenated rules exceed 32 KiB (`32 * 1024` bytes). Shorten your rules or increase `project_doc_max_bytes` in Codex.
 
 ### Debug Mode
 
@@ -1253,6 +1357,8 @@ Use `--verbose` flag to see detailed execution logs:
 ```bash
 ruler apply --verbose
 ```
+
+`[ruler:verbose]` diagnostic lines are written to **stderr**, while `[ruler]` and `[ruler:dry-run]` status lines are written to **stdout**.
 
 This shows:
 
@@ -1267,28 +1373,28 @@ This shows:
 A: Currently, all agents receive the same concatenated rules. For agent-specific instructions, include sections in your rule files like "## GitHub Copilot Specific" or "## Aider Configuration".
 
 **Q: How do I set up different instructions for different parts of my project?**
-A: Enable nested mode either by setting `nested = true` in `ruler.toml` or by passing `ruler apply --nested`. The CLI inherits the config setting by default, but `--no-nested` always wins if you need to opt out for a run. Nested mode keeps loading rules (and MCP settings) from every `.ruler/` directory in the hierarchy, forces child configs to remain nested, and logs "Nested mode is experimental and may change in future releases." if any nested processing occurs.
+A: Enable nested mode either by setting `nested = true` in `ruler.toml` or by passing `ruler apply --nested`. The CLI inherits the config setting by default, but `--no-nested` always wins if you need to opt out for a run. Nested mode discovers all `.ruler/` directories in the hierarchy and applies each one independently (deepest-first—parent rules and MCP servers are not merged into child directories), forces child configs to remain nested, applies root `[gitignore]` settings to the root ignore file, and logs `"Nested mode is experimental and may change in future releases."` to stderr on every nested run.
 
 **Q: How do I temporarily disable Ruler for an agent?**
 A: Set `enabled = false` in `ruler.toml` under `[agents.agentname]`, or use `--agents` flag to specify only the agents you want.
 
 **Q: What happens to my existing agent configuration files?**
-A: When enabled, Ruler creates `.bak` backups of pre-existing, non-Ruler-generated agent configuration files before replacing them.
+A: When backups are enabled, Ruler creates `<file>.bak` along with a `<file>.bak.ruler-generated` provenance sidecar before replacing pre-existing files, preserving the original backup across repeated applies. Ruler refuses symlinked or hard-linked targets/backups and fails closed if an unverified `.bak` file already exists.
 
 **Q: Can I run Ruler in CI/CD pipelines?**
-A: Yes! Use `ruler apply --no-gitignore` in CI to avoid modifying `.gitignore`. See the GitHub Actions example above.
+A: Yes! Use `ruler apply --no-gitignore --no-backup` (plus `--no-mcp` if MCP configs are not committed) in CI to avoid modifying `.gitignore` or creating backup files. See the GitHub Actions example above.
 
 **Q: How do I migrate from older versions using `instructions.md`?**
 A: Simply rename `.ruler/instructions.md` to `.ruler/AGENTS.md` (recommended). If you keep the legacy file and omit `AGENTS.md`, Ruler will still use it (without emitting the old deprecation warning). Having both causes `AGENTS.md` to take precedence; the legacy file is still concatenated afterward.
 
 **Q: How does OpenHands MCP propagation classify servers?**
-A: Local stdio servers become `stdio_servers`. Remote URLs containing `/sse` are classified as `sse_servers`; others become `shttp_servers`. Bearer tokens in an `Authorization` header are extracted into `api_key` where possible.
+A: Local stdio servers become `stdio_servers`. Remote URLs matching the path-segment heuristic `/\/sse(\/|$)/i` are classified as `sse_servers`; others become `shttp_servers` (merged by URL). Only `Authorization: Bearer <token>` (alone or paired with `Content-Type`/`Accept`, at most 2 headers) is supported and extracted into `api_key`; any other headers cause an error.
 
 **Q: Where is Zed configuration written now?**
 A: Ruler writes `.zed/settings.json` inside the project root (not the user home dir) and transforms MCP server definitions to Zed's `context_servers` format including `source: "custom"`.
 
 **Q: What changed about MCP initialization?**
-A: `ruler init` now only adds example MCP server sections to `ruler.toml` instead of creating `.ruler/mcp.json`. The JSON file is still consumed if present, but TOML servers win on name conflicts.
+A: `ruler init` now only adds commented-out example MCP server sections to `ruler.toml` instead of creating `.ruler/mcp.json`. The JSON file is still consumed if present, but TOML servers win on name conflicts.
 
 **Q: Is Kiro supported?**
 A: Yes. Kiro receives concatenated rules at `.kiro/steering/ruler_kiro_instructions.md`, MCP servers at `.kiro/settings/mcp.json`, and skills at `.kiro/skills/`.
@@ -1300,28 +1406,42 @@ A: Yes. Kiro receives concatenated rules at `.kiro/steering/ruler_kiro_instructi
 ```bash
 git clone https://github.com/intellectronica/ruler.git
 cd ruler
-npm install
-npm run build
+npm install   # also runs the "prepare" script (npm run build)
 ```
 
 ### Testing
 
 ```bash
-# Run all tests
+# Run all tests with coverage (same as npm run test:coverage)
 npm test
 
 # Run tests with coverage
 npm run test:coverage
 
+# Run integration and end-to-end tests
+npm run test:integration
+
 # Run tests in watch mode
 npm run test:watch
 ```
 
-### Code Quality
+### Build & Code Quality
 
 ```bash
+# Clean dist/ and compile TypeScript
+npm run build
+
+# Remove dist/
+npm run clean
+
+# Verify package-lock.json version matches package.json
+npm run check:package-lock
+
 # Run linting
 npm run lint
+
+# Check formatting without modifying files
+npm run format:check
 
 # Run formatting
 npm run format
