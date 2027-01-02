@@ -60,6 +60,7 @@ Ruler solves this by providing a **single source of truth** for all your AI agen
 | GitHub Copilot         | `copilot`      | `AGENTS.md`                                    | `.mcp.json`                                      | `.github/skills/`         | `.github/agents/`            |
 | Claude Code            | `claude`       | `CLAUDE.md`                                    | `.mcp.json`                                      | `.claude/skills/`         | `.claude/agents/`            |
 | CodeBuddy              | `codebuddy`    | `CODEBUDDY.md`                                 | `.mcp.json`                                      | `.codebuddy/skills/`      | `.codebuddy/agents/`         |
+| Saetta AI Code         | `saetta`       | `AGENTS.md` or existing `SAETTA.md`            | `.saetta/mcp.json`                               | -                         | `.saetta/agents/`            |
 | OpenAI Codex CLI       | `codex`        | `AGENTS.md`                                    | `.codex/config.toml`                             | `.agents/skills/`         | `.codex/agents/` (`.toml`)   |
 | Pi Coding Agent        | `pi`           | `AGENTS.md`                                    | -                                                | `.pi/skills/`             | -                            |
 | Jules                  | `jules`        | `AGENTS.md`                                    | -                                                | -                         | -                            |
@@ -791,12 +792,19 @@ For agents with a native subagent primitive, Ruler writes one file per subagent 
 | OpenAI Codex CLI | `.codex/agents/<relative-path>.toml`   | TOML (one self-contained file per agent) |
 | GitHub Copilot   | `.github/agents/<relative-path>.md`    | Markdown + YAML frontmatter              |
 | OpenCode         | `.opencode/agents/<relative-path>.md`  | Markdown + YAML frontmatter              |
+| Saetta AI Code   | `.saetta/agents/<name>.md`             | Markdown + YAML frontmatter              |
 
 Other agents (Windsurf, RooCode, Aider, Gemini CLI, …) do not yet have a comparable native subagent primitive and are skipped with a warning. Subagent propagation will be added when those agents ship a comparable file format.
 
 ### Source Format
 
-Author each subagent as `.ruler/agents/<name>.md` (nested folders are supported and preserved in outputs):
+Author each subagent as `.ruler/agents/<name>.md` (nested folders are supported and preserved in outputs except for Saetta):
+
+Saetta uses flat filenames and receives only `name`, `description`, and the
+body. If nested source files have the same name, Saetta propagation is skipped
+without changing its existing files. Saetta reads `SAETTA.md` instead of
+`AGENTS.md` when it exists; Ruler writes to the former in that case. Its user
+MCP configuration at `~/.saetta/mcp.json` is not modified.
 
 ```markdown
 ---
@@ -827,7 +835,7 @@ a structured verdict.
 | Field           | Type     | Used by                                                                                                            | Default behavior                                   |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
 | `tools`         | string[] | Claude & CodeBuddy (verbatim), Copilot (mapped to aliases), OpenCode (mapped to permissions)                       | Cursor / Codex ignore; omitted if absent.          |
-| `model`         | string   | All six targets                                                                                                    | Cursor defaults to `inherit`; others omit.         |
+| `model`         | string   | Claude, CodeBuddy, Cursor, Codex, Copilot, OpenCode                                                                | Cursor defaults to `inherit`; others omit.         |
 | `readonly`      | boolean  | Cursor (verbatim), Codex (`sandbox_mode`), Copilot (`disable-model-invocation`), OpenCode (restricted permissions) | Defaults to `false` for Cursor; omitted otherwise. |
 | `is_background` | boolean  | Cursor (verbatim), CodeBuddy (`background`)                                                                        | Defaults to `false` for Cursor; omitted otherwise. |
 
