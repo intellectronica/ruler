@@ -116,6 +116,9 @@ export async function getNativeMcpPath(
     case 'Factory Droid':
       candidates.push(path.join(projectRoot, '.factory', 'mcp.json'));
       break;
+    case 'Saetta AI Code':
+      candidates.push(path.join(projectRoot, '.saetta', 'mcp.json'));
+      break;
     case 'Zed':
       // Only consider project-local Zed settings (avoid writing to user home directory)
       candidates.push(path.join(projectRoot, '.zed', 'settings.json'));

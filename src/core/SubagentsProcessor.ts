@@ -10,6 +10,7 @@ import {
   CODEX_SUBAGENTS_PATH,
   COPILOT_SUBAGENTS_PATH,
   OPENCODE_SUBAGENTS_PATH,
+  SAETTA_SUBAGENTS_PATH,
   logWarn,
   logVerboseInfo,
 } from '../constants';
@@ -95,7 +96,8 @@ type SubagentTarget =
   | 'cursor'
   | 'codex'
   | 'copilot'
-  | 'opencode';
+  | 'opencode'
+  | 'saetta';
 
 const SUBAGENT_TARGET_TO_IDENTIFIERS = new Map<
   SubagentTarget,
@@ -107,6 +109,7 @@ const SUBAGENT_TARGET_TO_IDENTIFIERS = new Map<
   ['codex', ['codex']],
   ['copilot', ['copilot']],
   ['opencode', ['opencode']],
+  ['saetta', ['saetta']],
 ]);
 
 const SUBAGENT_TARGET_PATHS: Record<SubagentTarget, string> = {
@@ -116,6 +119,7 @@ const SUBAGENT_TARGET_PATHS: Record<SubagentTarget, string> = {
   codex: CODEX_SUBAGENTS_PATH,
   copilot: COPILOT_SUBAGENTS_PATH,
   opencode: OPENCODE_SUBAGENTS_PATH,
+  saetta: SAETTA_SUBAGENTS_PATH,
 };
 
 /**
@@ -168,7 +172,9 @@ export async function getSubagentsGitignorePaths(
       const outputPath =
         target === 'codex'
           ? withExtension(getSourceRelativeMdPath(subagent), '.toml')
-          : getSourceRelativeMdPath(subagent);
+          : target === 'saetta'
+            ? `${subagent.name}.md`
+            : getSourceRelativeMdPath(subagent);
       generatedPaths.add(path.join(targetPath, outputPath));
     }
   }
@@ -604,6 +610,40 @@ export async function propagateSubagentsForClaude(
   return [];
 }
 
+export async function propagateSubagentsForSaetta(
+  projectRoot: string,
+  subagents: SubagentInfo[],
+  options: PropagateOptions,
+): Promise<string[]> {
+  if (subagents.length === 0) return [];
+  const names = subagents.map((sub) => `${sub.name}.md`);
+  if (new Set(names).size !== names.length) {
+    logWarn(
+      'Skipping Saetta subagents because multiple source files have the same name; existing files are unchanged.',
+      options.dryRun,
+    );
+    return [];
+  }
+  if (options.dryRun) {
+    return names.map(
+      (name) => `Write ${path.join(SAETTA_SUBAGENTS_PATH, name)}`,
+    );
+  }
+  const files = subagents.map((sub, index) => ({
+    name: names[index],
+    content: `${buildFrontmatterBlock({
+      name: sub.name,
+      description: sub.frontmatter?.description,
+    })}\n${ensureBodyFormatting(sub.body)}`,
+  }));
+  await writeManagedAgentsDirectory(
+    path.join(projectRoot, SAETTA_SUBAGENTS_PATH),
+    files,
+    projectRoot,
+  );
+  return [];
+}
+
 export async function propagateSubagentsForCodeBuddy(
   projectRoot: string,
   subagents: SubagentInfo[],
@@ -789,6 +829,12 @@ async function cleanupAllSubagentsDirectories(
     dryRun,
     verbose,
   );
+  await cleanupSubagentsDir(
+    projectRoot,
+    SAETTA_SUBAGENTS_PATH,
+    dryRun,
+    verbose,
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -922,6 +968,18 @@ export async function propagateSubagents(
       dryRun,
       verbose,
     });
+  }
+  if (targets.has('saetta')) {
+    logVerboseInfo(
+      `Writing subagents to ${SAETTA_SUBAGENTS_PATH} for Saetta AI Code`,
+      verbose,
+      dryRun,
+    );
+    const steps = await propagateSubagentsForSaetta(projectRoot, subagents, {
+      dryRun,
+      verbose,
+    });
+    for (const step of steps) logVerboseInfo(step, true, dryRun);
   }
   if (targets.has('codebuddy')) {
     logVerboseInfo(

@@ -81,3 +81,4 @@ export const CURSOR_SUBAGENTS_PATH = '.cursor/agents';
 export const CODEX_SUBAGENTS_PATH = '.codex/agents';
 export const COPILOT_SUBAGENTS_PATH = '.github/agents';
 export const OPENCODE_SUBAGENTS_PATH = '.opencode/agents';
+export const SAETTA_SUBAGENTS_PATH = '.saetta/agents';

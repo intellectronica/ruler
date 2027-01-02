@@ -33,6 +33,7 @@ import { MistralVibeAgent } from './MistralVibeAgent';
 import { PiAgent } from './PiAgent';
 import { JetBrainsAiAssistantAgent } from './JetBrainsAiAssistantAgent';
 import { CodeBuddyAgent } from './CodeBuddyAgent';
+import { SaettaAgent } from './SaettaAgent';
 
 export { AbstractAgent };
 
@@ -40,6 +41,7 @@ export const allAgents: IAgent[] = [
   new CopilotAgent(),
   new ClaudeAgent(),
   new CodeBuddyAgent(),
+  new SaettaAgent(),
   new CodexCliAgent(),
   new CursorAgent(),
   new WindsurfAgent(),

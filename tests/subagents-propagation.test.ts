@@ -9,6 +9,7 @@ import {
   propagateSubagentsForCursor,
   propagateSubagentsForCodex,
   propagateSubagentsForCopilot,
+  propagateSubagentsForSaetta,
 } from '../src/core/SubagentsProcessor';
 import {
   CLAUDE_SUBAGENTS_PATH,
@@ -16,6 +17,7 @@ import {
   CURSOR_SUBAGENTS_PATH,
   CODEX_SUBAGENTS_PATH,
   COPILOT_SUBAGENTS_PATH,
+  SAETTA_SUBAGENTS_PATH,
 } from '../src/constants';
 import type { SubagentInfo } from '../src/types';
 
@@ -96,6 +98,12 @@ describe('Subagents per-agent propagators', () => {
       COPILOT_SUBAGENTS_PATH,
       'reviewer.md',
     ],
+    [
+      'Saetta',
+      propagateSubagentsForSaetta,
+      SAETTA_SUBAGENTS_PATH,
+      'reviewer.md',
+    ],
   ] as [string, Propagator, string, string][])(
     'preserves unmanaged %s files that collide with generated subagents',
     async (_name, propagate, targetRelPath, outputRelPath) => {
@@ -118,6 +126,30 @@ describe('Subagents per-agent propagators', () => {
       ).resolves.toEqual([]);
     },
   );
+
+  it('flattens Saetta paths and leaves existing files unchanged on duplicate names', async () => {
+    const sub = makeSubagent({ sourceRelativePath: 'team/reviewer.md' });
+    await propagateSubagentsForSaetta(tmpDir, [sub], { dryRun: false });
+    const target = path.join(tmpDir, SAETTA_SUBAGENTS_PATH, 'reviewer.md');
+    const original = await fs.readFile(target, 'utf8');
+    const { meta, body } = readFrontmatter(original);
+    expect(meta).toEqual({ name: 'reviewer', description: 'Reviews code' });
+    expect(body.trim()).toBe('You review code.');
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await propagateSubagentsForSaetta(
+        tmpDir,
+        [sub, makeSubagent({ sourceRelativePath: 'other/reviewer.md' })],
+        { dryRun: false },
+      );
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('multiple source files have the same name'),
+      );
+      expect(await fs.readFile(target, 'utf8')).toBe(original);
+    } finally {
+      warn.mockRestore();
+    }
+  });
 
   describe('Claude propagator', () => {
     it('writes a passthrough markdown file preserving all source frontmatter', async () => {
